@@ -1,4 +1,4 @@
-# Ball and Beam Control System (Arduino + HC-SR04 + SG90)
+# 📐 Ball and Beam Control System (Arduino + HC-SR04 + SG90)
 
 Protótipo de um sistema clássico de controle **Ball and Beam (Bola e Viga)** utilizando **Arduino UNO**, sensor ultrassônico **HC-SR04**, micro servo motor **SG90** e estrutura de gangorra com pivô central e acionamento por fio/linha.
 
