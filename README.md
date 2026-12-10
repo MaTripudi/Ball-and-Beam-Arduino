@@ -1,51 +1,40 @@
-# Ball and Beam Control System (Arduino UNO + HC-SR04 + SG90)
+# Ball and Beam Control System (Arduino + HC-SR04 + SG90)
 
-Protótipo didático de um sistema **Ball and Beam (Bola e Viga)** utilizando **Arduino UNO**, **sensor ultrassônico HC-SR04**, **micro servo motor SG90** e controle **PID**, montado com pivô central e acionamento por linha/fio para reduzir esforço direto sobre o eixo do servo.
+Protótipo de um sistema clássico de controle **Ball and Beam (Bola e Viga)** utilizando **Arduino UNO**, sensor ultrassônico **HC-SR04**, micro servo motor **SG90** e estrutura de gangorra com pivô central e acionamento por fio/linha.
 
-## Arquitetura do Sistema
+## Visão Geral do Projeto
 
-- **Sensor de posição:** HC-SR04 posicionado em uma extremidade da viga para medir a distância da bola ao longo da calha.
-- **Atuação:** Micro servo SG90 conectado por linha/fio a uma extremidade da viga, que gira em torno de um apoio central (pivô).
-- **Controle:** Loop PID discreto em malha fechada (`Kp`, `Ki`, `Kd`) com saturação de ângulo (`LIMITE_ANGULO`) e *anti-windup* no termo integral.
+O sistema mede continuamente a posição de uma esfera ao longo de uma viga inclinável por meio de um sensor ultrassônico e ajusta o ângulo da viga via controlador **PID** para manter a esfera próxima à posição desejada (`SETPOINT`).
 
-## Materiais Necessários
+A montagem adota um **pivô central** para sustentar o peso da viga e da esfera, enquanto o micro servo atua por **tração via fio/linha**, reduzindo o esforço direto no eixo do motor.
 
-- 1x Arduino UNO + cabo USB
-- 1x Sensor ultrassônico HC-SR04
-- 1x Micro servo motor SG90 + braço/paleta
-- Estrutura para viga com bordas laterais (calha), suporte central (pivô) e linha/fio de tração
-- 1x Bolinha leve e lisa
-- Fonte de alimentação estável (5V), protoboard, jumpers e materiais de fixação/isolamento (com **GND comum** entre fonte, servo e Arduino)
+## Hardware Utilizado
 
-## Ligações (Pinagem)
+- **Microcontrolador:** Arduino UNO
+- **Sensor de posição:** Ultrassônico HC-SR04
+- **Atuador:** Micro servo motor SG90
+- **Estrutura mecânica:** Viga com calha lateral, suporte com pivô central e fio/linha de acionamento
+- **Alimentação e prototipagem:** Protoboard, jumpers e alimentação estável com **GND comum** entre os componentes
 
-| Componente | Pino do Componente | Conexão |
+## Pinagem
+
+| Componente | Pino do Componente | Pino no Arduino UNO |
 | :--- | :--- | :--- |
-| HC-SR04 | `VCC` | `5V` (Arduino) |
-| HC-SR04 | `GND` | `GND` comum |
-| HC-SR04 | `TRIG` | Pino `9` (Arduino) |
-| HC-SR04 | `ECHO` | Pino `10` (Arduino) |
-| SG90 | `VCC` | Fonte externa estável (5V) |
-| SG90 | `GND` | `GND` comum (Arduino + Fonte) |
-| SG90 | `Sinal` | Pino `3` (Arduino) |
+| HC-SR04 | `VCC` | `5V` |
+| HC-SR04 | `GND` | `GND` |
+| HC-SR04 | `TRIG` | `D9` |
+| HC-SR04 | `ECHO` | `D10` |
+| Servo SG90 | Sinal | `D3` |
+| Servo SG90 | `GND` | `GND` (comum) |
 
-## Passo a Passo de Montagem e Calibração
+## Como Calibrar e Executar
 
-1. **Montagem mecânica:** Construa a viga em calha com bordas baixas para evitar quedas laterais, apoie o centro sobre um pivô estável e conecte o fio de tração do braço do servo até a extremidade da viga sem folga excessiva nem tensão extrema.
-2. **Conexão elétrica:** Realize as ligações com a fonte desligada, isole os contatos e garanta o aterramento comum (`GND`) entre a fonte e o Arduino.
-3. **Calibração do nível:** Carregue o código na Arduino IDE, abra o **Serial Monitor** a **115200 baud**, use `+` e `-` para encontrar o ângulo em que a viga fica nivelada e atualize `ANGULO_NIVEL`.
-4. **Validação do sensor e direção:** Teste a leitura da distância com a bola/objeto ao longo da viga e ative o modo espelho (`s`) para verificar a resposta. Se a inclinação ocorrer no sentido oposto ao desejado, altere `INVERTER_PID` para `true`.
-5. **Ajuste do PID:** Ajuste `SETPOINT` para a posição alvo desejada na viga e envie `p` no Serial Monitor para iniciar o controle PID, refinando `Kp`, `Ki` e `Kd` gradualmente.
+1. **Monte a estrutura física:** Fixe o pivô central, posicione a viga com bordas laterais, conecte o fio de acionamento ao servo e alinhe o HC-SR04 ao longo da viga.
+2. **Carregue o código de calibração:** Abra o **Serial Monitor** a `115200` baud e utilize os comandos disponíveis (`c`, `+`, `-`, `v`, `s`) para encontrar o `ANGULO_NIVEL` e validar as leituras de distância.
+3. **Configure o PID:** Atualize `ANGULO_NIVEL` e `SETPOINT` no código PID de acordo com a geometria da sua viga, carregue o sketch e faça o ajuste fino de `Kp`, `Ki` e `Kd` observando o Serial Monitor / Serial Plotter.
 
-## Comandos no Serial Monitor (115200 baud)
+## Estrutura do Repositório
 
-- `c` — Move o servo para `ANGULO_NIVEL`
-- `+` / `-` — Ajusta o ângulo em `+5` ou `-5` graus
-- `v` — Executa varredura de teste do servo
-- `s` — Liga/desliga o modo espelho (leitura do sensor mapeada no servo)
-- `p` — Ativa o controle PID
-- `m` — Retorna ao modo manual/calibração
-
-## Código Fonte
-
-O código completo em C++ (`Arduino`) está incluído neste repositório (ex.: `ball_and_beam_pid.ino`).
+- `calibracao_ball_and_beam.ino` — Rotina interativa para nivelamento, varredura e teste de leitura/resposta.
+- `controle_pid_ball_and_beam.ino` — Malha de controle PID para posicionamento da esfera.
+- `README.md` — Documentação do projeto.
